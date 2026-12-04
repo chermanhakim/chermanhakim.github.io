@@ -3,147 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bar Stock Count | Herman Hakim</title>
+<title>Outlet Coverage Priority | Herman Hakim</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Segoe UI',system-ui,sans-serif;background:#f6f5f2;color:#222a33;line-height:1.5}
-header{background:#1e252d;color:#fff;padding:22px}
-header a{color:#d3b574;font-size:.85rem}
-main{max-width:1050px;margin:auto;padding:18px}
+header{background:#1e252d;color:#fff;padding:22px}header a{color:#d3b574;font-size:.85rem}
+main{max-width:1100px;margin:auto;padding:18px}
 .note{background:#fff7d6;border-left:4px solid #d3b574;padding:10px 14px;font-size:.88rem;margin-bottom:16px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
-.card{background:#fff;border-top:4px solid #d3b574;padding:12px}
-.card small{color:#6b7280}.card b{display:block;font-size:1.5rem}
-h2{font-size:1rem;text-transform:uppercase;border-bottom:2px solid #1e252d;margin:20px 0 10px}
-.scroll{overflow-x:auto;background:#fff}
-table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:900px}
-th,td{padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:right}
-th:first-child,td:first-child{text-align:left}
-th{color:#6b7280;font-size:.75rem}
-td input{width:90px;padding:4px;border:1px solid #d1d5db;background:#fffdf3;text-align:right}
-td input.name{width:170px;text-align:left}
-.flag{font-weight:700;font-size:.75rem;padding:2px 8px;border-radius:10px;white-space:nowrap}
-.INVESTIGATE{background:#b42318;color:#fff}.WATCH{background:#fde7b0}.OK{background:#d9ead3}.CHECK{background:#dbe4ff}
-button,.file{background:#1e252d;color:#fff;border:0;padding:8px 14px;border-radius:20px;cursor:pointer;font:inherit;font-size:.85rem;margin:8px 6px 0 0;display:inline-block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card{background:#fff;border-top:4px solid #d3b574;padding:12px}.card small{color:#6b7280}.card b{display:block;font-size:1.4rem}
+h2{font-size:1rem;text-transform:uppercase;border-bottom:2px solid #1e252d;margin:22px 0 10px}
+select,input{font:inherit;font-size:.85rem;padding:4px;border:1px solid #d1d5db;background:#fffdf3}
+.filters label{margin-right:14px;font-size:.88rem}
+.scroll{overflow:auto;background:#fff;max-height:480px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:1000px}
+th,td{padding:5px 7px;border-bottom:1px solid #e5e7eb;text-align:left;white-space:nowrap}
+th{color:#6b7280;font-size:.74rem;position:sticky;top:0;background:#fff}
+td input[type=number]{width:105px;text-align:right}td input.small{width:62px}td input[type=text]{width:110px}
+.flag{font-weight:700;font-size:.72rem;padding:2px 8px;border-radius:10px}
+.WIN{background:#b42318;color:#fff}.GROW{background:#fde7b0}.PROTECT{background:#d9ead3}.MAINTAIN{background:#e5e7eb}
+button,.file{background:#1e252d;color:#fff;border:0;padding:8px 14px;border-radius:20px;cursor:pointer;font:inherit;font-size:.85rem;margin:10px 6px 0 0;display:inline-block}
 button.del{background:none;color:#b42318;margin:0;padding:2px 6px}
-.bar{display:grid;grid-template-columns:170px 1fr 110px;gap:8px;align-items:center;font-size:.82rem;margin:3px 0}
-.bar i{display:block;height:14px;background:#9ca3af}.bar i.red{background:#b42318}
+.bar{display:grid;grid-template-columns:90px 1fr 120px;gap:8px;align-items:center;font-size:.82rem;margin:4px 0}.bar i{display:block;height:15px;background:#1e252d}
 footer{padding:24px;text-align:center;color:#6b7280;font-size:.8rem}
 </style>
 </head>
 <body>
-<header><a href="../">← Back to profile</a><h1>Bar Stock Count</h1><p>Find which bottles are leaking margin</p></header>
+<header><a href="../">&larr; Back to profile</a><h1>Outlet Coverage Priority</h1><p>Which outlets should the sales team visit first?</p></header>
 <main>
-<div class="note">Demo application with fictitious sample data. Data is stored only in <b>this browser</b>; nothing is sent to a server. Clearing browser data removes it, so use <b>Backup</b>.</div>
+<div class="note">Demo application with fictitious outlets. Data is stored only in <b>this browser</b>; nothing is sent to a server. Clearing browser data removes it, so use <b>Backup</b>.</div>
 <div class="cards">
-<div class="card"><small>Net variance cost</small><b id="net"></b></div>
-<div class="card"><small>Loss in flagged items</small><b id="flagged"></b></div>
-<div class="card"><small>Items to investigate</small><b id="count"></b></div>
+<div class="card"><small>Outlets shown</small><b id="n"></b></div>
+<div class="card"><small>Untapped value / month</small><b id="gap"></b></div>
+<div class="card"><small>Share of potential</small><b id="share"></b></div>
+<div class="card"><small>Win back</small><b id="win"></b></div>
+<div class="card"><small>Grow</small><b id="grow"></b></div>
+<div class="card"><small>Visits advised</small><b id="advised"></b></div>
 </div>
-<h2>Stock count (bottles)</h2>
+<h2>Outlets (largest gap first)</h2>
+<div class="filters">
+<label>Area <select id="fArea"><option>All</option><option>Jakarta</option><option>Bodetabek</option><option>Bali</option><option>Surabaya</option></select></label>
+<label>Segment <select id="fSeg"><option>All</option><option>WIN BACK</option><option>GROW</option><option>PROTECT</option><option>MAINTAIN</option></select></label>
+</div>
 <div class="scroll"><table>
-<thead><tr><th>Item</th><th>Cost / bottle (Rp)</th><th>Opening</th><th>Purchases</th><th>Closing</th><th>POS usage</th><th>Actual usage</th><th>Variance</th><th>Variance cost</th><th>Flag</th><th></th></tr></thead>
+<thead><tr><th>Outlet</th><th>Area</th><th>Type</th><th>Potential / month (Rp)</th><th>Actual / month (Rp)</th><th>Visits now</th><th>Days since order</th><th>Share</th><th>Segment</th><th>Visits advised</th><th></th></tr></thead>
 <tbody id="rows"></tbody>
 </table></div>
-<button id="add">Add item</button><button id="csv">Export CSV</button><button id="backup">Backup</button>
+<button id="add">Add outlet</button><button id="refresh">Re-sort</button><button id="csv">Export CSV</button><button id="backup">Backup</button>
 <label class="file">Restore<input id="restore" type="file" accept=".json" hidden></label>
 <button id="reset">Reset demo data</button>
-<h2>Loss by item</h2>
+<h2>Untapped value by area</h2>
 <div id="chart"></div>
-<p style="font-size:.82rem;color:#6b7280;margin-top:12px">Actual usage = opening + purchases − closing. Variance = actual − POS usage. Above 5% of POS usage: INVESTIGATE; above 2%: WATCH; below −2%: CHECK count.</p>
+<p style="font-size:.82rem;color:#6b7280;margin-top:12px">Rules: no order for over 30 days = WIN BACK. Potential of Rp 40,000,000 or more: GROW if share is below 50%, otherwise PROTECT. Others MAINTAIN. Visits advised per month: 4, 4, 2, 1.</p>
 </main>
 <footer>Portfolio project by Herman Hakim</footer>
 <script>
 "use strict";
-const KEY = "barStockCount.v1";
-const FIELDS = ["cost", "open", "buy", "close", "pos"];
-const DEMO = [
-  ["Vodka 700ml",310000,18,40,12.2,42],["Gin 700ml",395000,14,38,15.3,36],["Tequila 700ml",520000,12,24,11.6,22],
-  ["Bourbon 700ml",610000,10,18,8.9,18],["White Rum 700ml",285000,16,30,15.7,30],["House Red 750ml",210000,22,56,20.8,55]
-].map(r => ({name:r[0], cost:r[1], open:r[2], buy:r[3], close:r[4], pos:r[5]}));
-
+const KEY = "outletCoverage.v1";
+const AREAS = ["Jakarta","Bodetabek","Bali","Surabaya"], TYPES = ["Bar","Restaurant","Hotel","Reseller"];
+const NUMS = ["potential","actual","visits","days"];
+const DEMO = [{"name": "Outlet 01", "area": "Surabaya", "type": "Restaurant", "potential": 11000000, "actual": 5500000, "visits": 3, "days": 3}, {"name": "Outlet 02", "area": "Bodetabek", "type": "Restaurant", "potential": 27000000, "actual": 23300000, "visits": 1, "days": 3}, {"name": "Outlet 03", "area": "Bodetabek", "type": "Reseller", "potential": 94000000, "actual": 18400000, "visits": 2, "days": 25}, {"name": "Outlet 04", "area": "Jakarta", "type": "Bar", "potential": 36000000, "actual": 32300000, "visits": 0, "days": 25}, {"name": "Outlet 05", "area": "Bali", "type": "Reseller", "potential": 53000000, "actual": 15800000, "visits": 1, "days": 50}, {"name": "Outlet 06", "area": "Bodetabek", "type": "Reseller", "potential": 41000000, "actual": 12600000, "visits": 2, "days": 35}, {"name": "Outlet 07", "area": "Bodetabek", "type": "Hotel", "potential": 17000000, "actual": 14700000, "visits": 1, "days": 14}, {"name": "Outlet 08", "area": "Surabaya", "type": "Bar", "potential": 28000000, "actual": 21800000, "visits": 0, "days": 35}, {"name": "Outlet 09", "area": "Bodetabek", "type": "Restaurant", "potential": 66000000, "actual": 42100000, "visits": 4, "days": 25}, {"name": "Outlet 10", "area": "Bali", "type": "Restaurant", "potential": 103000000, "actual": 43800000, "visits": 2, "days": 3}, {"name": "Outlet 11", "area": "Bali", "type": "Reseller", "potential": 43000000, "actual": 17300000, "visits": 2, "days": 21}, {"name": "Outlet 12", "area": "Jakarta", "type": "Hotel", "potential": 37000000, "actual": 32600000, "visits": 1, "days": 35}, {"name": "Outlet 13", "area": "Bali", "type": "Bar", "potential": 89000000, "actual": 75800000, "visits": 1, "days": 14}, {"name": "Outlet 14", "area": "Bali", "type": "Bar", "potential": 13000000, "actual": 10900000, "visits": 3, "days": 25}, {"name": "Outlet 15", "area": "Bodetabek", "type": "Bar", "potential": 46000000, "actual": 38300000, "visits": 2, "days": 14}, {"name": "Outlet 16", "area": "Surabaya", "type": "Bar", "potential": 112000000, "actual": 44900000, "visits": 2, "days": 7}, {"name": "Outlet 17", "area": "Jakarta", "type": "Restaurant", "potential": 44000000, "actual": 9900000, "visits": 1, "days": 21}, {"name": "Outlet 18", "area": "Bodetabek", "type": "Reseller", "potential": 30000000, "actual": 20600000, "visits": 0, "days": 28}, {"name": "Outlet 19", "area": "Bali", "type": "Hotel", "potential": 88000000, "actual": 65200000, "visits": 2, "days": 28}, {"name": "Outlet 20", "area": "Jakarta", "type": "Reseller", "potential": 91000000, "actual": 54000000, "visits": 1, "days": 50}, {"name": "Outlet 21", "area": "Jakarta", "type": "Hotel", "potential": 98000000, "actual": 51300000, "visits": 2, "days": 28}, {"name": "Outlet 22", "area": "Jakarta", "type": "Reseller", "potential": 54000000, "actual": 17700000, "visits": 2, "days": 18}, {"name": "Outlet 23", "area": "Jakarta", "type": "Restaurant", "potential": 67000000, "actual": 18900000, "visits": 0, "days": 50}, {"name": "Outlet 24", "area": "Bodetabek", "type": "Restaurant", "potential": 120000000, "actual": 73200000, "visits": 4, "days": 18}, {"name": "Outlet 25", "area": "Surabaya", "type": "Reseller", "potential": 98000000, "actual": 28200000, "visits": 1, "days": 35}, {"name": "Outlet 26", "area": "Surabaya", "type": "Hotel", "potential": 34000000, "actual": 23400000, "visits": 3, "days": 28}, {"name": "Outlet 27", "area": "Jakarta", "type": "Hotel", "potential": 51000000, "actual": 12800000, "visits": 3, "days": 14}, {"name": "Outlet 28", "area": "Bodetabek", "type": "Bar", "potential": 47000000, "actual": 31400000, "visits": 4, "days": 7}, {"name": "Outlet 29", "area": "Bodetabek", "type": "Restaurant", "potential": 103000000, "actual": 48300000, "visits": 2, "days": 18}, {"name": "Outlet 30", "area": "Bali", "type": "Restaurant", "potential": 36000000, "actual": 16900000, "visits": 4, "days": 18}, {"name": "Outlet 31", "area": "Jakarta", "type": "Bar", "potential": 104000000, "actual": 88900000, "visits": 2, "days": 50}, {"name": "Outlet 32", "area": "Bali", "type": "Restaurant", "potential": 115000000, "actual": 94500000, "visits": 2, "days": 21}, {"name": "Outlet 33", "area": "Surabaya", "type": "Reseller", "potential": 36000000, "actual": 16200000, "visits": 3, "days": 14}, {"name": "Outlet 34", "area": "Bali", "type": "Hotel", "potential": 40000000, "actual": 12400000, "visits": 3, "days": 21}, {"name": "Outlet 35", "area": "Jakarta", "type": "Restaurant", "potential": 24000000, "actual": 17500000, "visits": 2, "days": 28}, {"name": "Outlet 36", "area": "Bali", "type": "Restaurant", "potential": 73000000, "actual": 35700000, "visits": 2, "days": 3}, {"name": "Outlet 37", "area": "Bali", "type": "Reseller", "potential": 18000000, "actual": 9200000, "visits": 4, "days": 3}, {"name": "Outlet 38", "area": "Bali", "type": "Hotel", "potential": 10000000, "actual": 3600000, "visits": 1, "days": 14}, {"name": "Outlet 39", "area": "Bodetabek", "type": "Restaurant", "potential": 84000000, "actual": 32000000, "visits": 2, "days": 10}, {"name": "Outlet 40", "area": "Bali", "type": "Bar", "potential": 118000000, "actual": 73700000, "visits": 3, "days": 50}, {"name": "Outlet 41", "area": "Bali", "type": "Reseller", "potential": 100000000, "actual": 29100000, "visits": 1, "days": 28}, {"name": "Outlet 42", "area": "Bali", "type": "Hotel", "potential": 76000000, "actual": 65000000, "visits": 4, "days": 25}, {"name": "Outlet 43", "area": "Bodetabek", "type": "Reseller", "potential": 60000000, "actual": 39500000, "visits": 0, "days": 50}, {"name": "Outlet 44", "area": "Bodetabek", "type": "Bar", "potential": 41000000, "actual": 35600000, "visits": 4, "days": 25}, {"name": "Outlet 45", "area": "Bali", "type": "Bar", "potential": 97000000, "actual": 80900000, "visits": 4, "days": 35}, {"name": "Outlet 46", "area": "Surabaya", "type": "Reseller", "potential": 17000000, "actual": 6700000, "visits": 1, "days": 3}, {"name": "Outlet 47", "area": "Jakarta", "type": "Reseller", "potential": 49000000, "actual": 18800000, "visits": 1, "days": 35}, {"name": "Outlet 48", "area": "Bodetabek", "type": "Bar", "potential": 120000000, "actual": 57600000, "visits": 0, "days": 28}, {"name": "Outlet 49", "area": "Bali", "type": "Reseller", "potential": 112000000, "actual": 56600000, "visits": 4, "days": 28}, {"name": "Outlet 50", "area": "Bali", "type": "Restaurant", "potential": 95000000, "actual": 63100000, "visits": 1, "days": 7}, {"name": "Outlet 51", "area": "Jakarta", "type": "Reseller", "potential": 69000000, "actual": 54800000, "visits": 4, "days": 21}, {"name": "Outlet 52", "area": "Surabaya", "type": "Restaurant", "potential": 89000000, "actual": 39300000, "visits": 0, "days": 28}, {"name": "Outlet 53", "area": "Surabaya", "type": "Reseller", "potential": 14000000, "actual": 11400000, "visits": 4, "days": 25}, {"name": "Outlet 54", "area": "Bali", "type": "Reseller", "potential": 27000000, "actual": 20600000, "visits": 1, "days": 35}, {"name": "Outlet 55", "area": "Surabaya", "type": "Bar", "potential": 42000000, "actual": 31000000, "visits": 1, "days": 50}, {"name": "Outlet 56", "area": "Bodetabek", "type": "Restaurant", "potential": 49000000, "actual": 39400000, "visits": 3, "days": 25}, {"name": "Outlet 57", "area": "Bali", "type": "Hotel", "potential": 69000000, "actual": 22200000, "visits": 2, "days": 21}, {"name": "Outlet 58", "area": "Surabaya", "type": "Reseller", "potential": 116000000, "actual": 41100000, "visits": 1, "days": 7}, {"name": "Outlet 59", "area": "Bali", "type": "Restaurant", "potential": 33000000, "actual": 21100000, "visits": 0, "days": 7}, {"name": "Outlet 60", "area": "Bali", "type": "Reseller", "potential": 100000000, "actual": 73900000, "visits": 2, "days": 14}];
+const $ = id => document.getElementById(id);
 const clean = list => {
-  if (!Array.isArray(list) || list.length > 500) throw new Error("Not a valid backup file");
+  if (!Array.isArray(list) || list.length > 2000) throw new Error("Not a valid backup file");
   return list.map(x => {
-    const item = {name: String(x.name ?? "").slice(0, 60)};
-    FIELDS.forEach(f => item[f] = Math.max(0, Number(x[f]) || 0));
-    return item;
+    const o = {name: String(x.name ?? "").slice(0, 60), area: AREAS.includes(x.area) ? x.area : AREAS[0], type: TYPES.includes(x.type) ? x.type : TYPES[0]};
+    NUMS.forEach(f => o[f] = Math.max(0, Number(x[f]) || 0));
+    return o;
   });
 };
 const demo = () => DEMO.map(x => ({...x}));
 let items;
 try { items = clean(JSON.parse(localStorage.getItem(KEY))); } catch { items = demo(); }
-
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} };
-const rp = n => (n < 0 ? "-" : "") + "Rp " + Math.round(Math.abs(n)).toLocaleString("en-US");
-const calc = x => {
-  const actual = x.open + x.buy - x.close, variance = actual - x.pos;
-  const pct = x.pos ? variance / x.pos : 0;
-  const flag = pct > 0.05 ? "INVESTIGATE" : pct > 0.02 ? "WATCH" : pct < -0.02 ? "CHECK" : "OK";
-  return {actual, variance, value: variance * x.cost, flag};
-};
+
+const gapOf = x => Math.max(0, x.potential - x.actual);
+const segment = x => x.days > 30 ? "WIN BACK" : x.potential >= 40000000 ? (x.actual / x.potential < 0.5 ? "GROW" : "PROTECT") : "MAINTAIN";
+const VISITS = {"WIN BACK": 4, "GROW": 4, "PROTECT": 2, "MAINTAIN": 1};
+const rp = n => "Rp " + Math.round(n).toLocaleString("en-US");
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const inArea = x => $("fArea").value === "All" || x.area === $("fArea").value;
+const visible = x => inArea(x) && ($("fSeg").value === "All" || segment(x) === $("fSeg").value);
 
 function totals() {
-  const all = items.map(x => ({x, ...calc(x)}));
-  document.getElementById("net").textContent = rp(all.reduce((s, a) => s + a.value, 0));
-  document.getElementById("flagged").textContent = rp(all.filter(a => a.flag === "INVESTIGATE").reduce((s, a) => s + a.value, 0));
-  document.getElementById("count").textContent = all.filter(a => a.flag === "INVESTIGATE").length;
-  const losses = all.filter(a => a.value > 0).sort((a, b) => b.value - a.value);
-  const max = losses.length ? losses[0].value : 1;
-  const chart = document.getElementById("chart");
-  chart.replaceChildren(...losses.map(a => {
-    const row = el("div", undefined, "bar"), bar = el("i", undefined, a.flag === "INVESTIGATE" ? "red" : "");
-    bar.style.width = (a.value / max * 100) + "%";
-    row.append(el("span", a.x.name), bar, el("span", rp(a.value)));
-    return row;
+  const list = items.filter(visible), sum = f => list.reduce((s, x) => s + f(x), 0);
+  const pot = sum(x => x.potential);
+  $("n").textContent = list.length;
+  $("gap").textContent = rp(sum(gapOf));
+  $("share").textContent = pot ? (sum(x => x.actual) / pot * 100).toFixed(1) + "%" : "-";
+  $("win").textContent = list.filter(x => segment(x) === "WIN BACK").length;
+  $("grow").textContent = list.filter(x => segment(x) === "GROW").length;
+  $("advised").textContent = sum(x => VISITS[segment(x)]);
+  const by = AREAS.map(a => [a, items.filter(x => x.area === a).reduce((s, x) => s + gapOf(x), 0)]);
+  const max = Math.max(1, ...by.map(b => b[1]));
+  $("chart").replaceChildren(...by.map(([a, v]) => {
+    const row = el("div", undefined, "bar"), bar = el("i"); bar.style.width = (v / max * 100) + "%";
+    row.append(el("span", a), bar, el("span", rp(v))); return row;
   }));
 }
 
-function render() {
-  const body = document.getElementById("rows");
-  body.replaceChildren(...items.map((x, i) => {
-    const tr = el("tr"), out = [el("td"), el("td"), el("td"), el("td")];
-    const update = () => {
-      const c = calc(x);
-      out[0].textContent = c.actual.toFixed(1); out[1].textContent = c.variance.toFixed(1); out[2].textContent = rp(c.value);
-      out[3].replaceChildren(el("span", c.flag, "flag " + c.flag));
-    };
-    ["name", ...FIELDS].forEach(f => {
-      const td = el("td"), input = el("input");
-      input.type = f === "name" ? "text" : "number"; input.value = x[f]; input.setAttribute("aria-label", f);
-      if (f === "name") { input.className = "name"; input.maxLength = 60; } else { input.min = 0; input.step = "any"; }
-      input.addEventListener("input", () => {
-        x[f] = f === "name" ? input.value : Math.max(0, Number(input.value) || 0);
-        update(); totals(); save();
-      });
-      td.append(input); tr.append(td);
+function row(x) {
+  const tr = el("tr"), share = el("td"), seg = el("td"), adv = el("td");
+  const update = () => {
+    const s = segment(x);
+    share.textContent = x.potential ? (x.actual / x.potential * 100).toFixed(0) + "%" : "-";
+    seg.replaceChildren(el("span", s, "flag " + s.split(" ")[0]));
+    adv.textContent = VISITS[s];
+  };
+  const field = (f, options) => {
+    const td = el("td"), input = el(options ? "select" : "input");
+    if (options) options.forEach(o => input.append(el("option", o)));
+    else {
+      input.type = f === "name" ? "text" : "number";
+      if (f === "name") input.maxLength = 60; else { input.min = 0; if (f === "visits" || f === "days") input.className = "small"; }
+    }
+    input.value = x[f]; input.setAttribute("aria-label", f);
+    input.addEventListener("input", () => {
+      x[f] = NUMS.includes(f) ? Math.max(0, Number(input.value) || 0) : input.value;
+      update(); totals(); save();
     });
-    const del = el("button", "✕", "del"); del.title = "Delete item";
-    del.addEventListener("click", () => { if (confirm("Delete " + x.name + "?")) { items.splice(i, 1); save(); render(); } });
-    const last = el("td"); last.append(del);
-    tr.append(...out, last); update();
-    return tr;
-  }));
+    td.append(input); return td;
+  };
+  const del = el("button", "\u2715", "del"); del.title = "Delete outlet";
+  del.addEventListener("click", () => { if (confirm("Delete " + x.name + "?")) { items.splice(items.indexOf(x), 1); save(); render(); } });
+  const last = el("td"); last.append(del);
+  tr.append(field("name"), field("area", AREAS), field("type", TYPES), field("potential"), field("actual"), field("visits"), field("days"), share, seg, adv, last);
+  update(); return tr;
+}
+function render() {
+  $("rows").replaceChildren(...items.filter(visible).sort((a, b) => gapOf(b) - gapOf(a)).map(row));
   totals();
 }
-
 function download(name, text, type) {
-  const a = el("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
-  URL.revokeObjectURL(a.href);
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); URL.revokeObjectURL(a.href);
 }
-// quote every cell and neutralise values a spreadsheet would run as a formula
-const cell = v => { let s = String(v); if (typeof v === "string" && /^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+// quote every cell and neutralise text a spreadsheet would run as a formula
+const cell = v => { let s = String(v); if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
 
-document.getElementById("add").onclick = () => { items.push({name:"New item", cost:0, open:0, buy:0, close:0, pos:0}); save(); render(); };
-document.getElementById("reset").onclick = () => { if (confirm("Replace your data with the demo data?")) { items = demo(); save(); render(); } };
-document.getElementById("backup").onclick = () => download("bar-stock-backup.json", JSON.stringify(items, null, 2), "application/json");
-document.getElementById("csv").onclick = () => {
-  const head = ["Item","Cost","Opening","Purchases","Closing","POS usage","Actual usage","Variance","Variance cost","Flag"];
-  const rows = items.map(x => { const c = calc(x); return [x.name, x.cost, x.open, x.buy, x.close, x.pos, +c.actual.toFixed(2), +c.variance.toFixed(2), Math.round(c.value), c.flag]; });
-  download("bar-stock-count.csv", [head, ...rows].map(r => r.map(cell).join(",")).join("\r\n"), "text/csv");
+$("fArea").onchange = $("fSeg").onchange = $("refresh").onclick = render;
+$("add").onclick = () => {
+  $("fArea").value = "All"; $("fSeg").value = "All";
+  items.push({name:"New outlet", area:AREAS[0], type:TYPES[0], potential:0, actual:0, visits:0, days:0}); save(); render();
+  $("rows").lastElementChild.scrollIntoView({block:"nearest"});
 };
-document.getElementById("restore").onchange = async e => {
+$("reset").onclick = () => { if (confirm("Replace your data with the demo data?")) { items = demo(); save(); render(); } };
+$("backup").onclick = () => download("outlet-backup.json", JSON.stringify(items, null, 2), "application/json");
+$("csv").onclick = () => {
+  const head = ["Outlet","Area","Type","Potential","Actual","Visits now","Days since order","Gap","Segment","Visits advised"];
+  const data = items.filter(visible).map(x => [x.name, x.area, x.type, x.potential, x.actual, x.visits, x.days, gapOf(x), segment(x), VISITS[segment(x)]]);
+  download("outlet-priority.csv", [head, ...data].map(r => r.map(cell).join(",")).join("\r\n"), "text/csv");
+};
+$("restore").onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
   try { items = clean(JSON.parse(await file.text())); save(); render(); }
   catch { alert("This file is not a valid backup."); }
