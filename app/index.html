@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bar Stock Count | Herman Hakim</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f6f5f2;color:#222a33;line-height:1.5}
+header{background:#1e252d;color:#fff;padding:22px}
+header a{color:#d3b574;font-size:.85rem}
+main{max-width:1050px;margin:auto;padding:18px}
+.note{background:#fff7d6;border-left:4px solid #d3b574;padding:10px 14px;font-size:.88rem;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.card{background:#fff;border-top:4px solid #d3b574;padding:12px}
+.card small{color:#6b7280}.card b{display:block;font-size:1.5rem}
+h2{font-size:1rem;text-transform:uppercase;border-bottom:2px solid #1e252d;margin:20px 0 10px}
+.scroll{overflow-x:auto;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:900px}
+th,td{padding:6px 8px;border-bottom:1px solid #e5e7eb;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:#6b7280;font-size:.75rem}
+td input{width:90px;padding:4px;border:1px solid #d1d5db;background:#fffdf3;text-align:right}
+td input.name{width:170px;text-align:left}
+.flag{font-weight:700;font-size:.75rem;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.INVESTIGATE{background:#b42318;color:#fff}.WATCH{background:#fde7b0}.OK{background:#d9ead3}.CHECK{background:#dbe4ff}
+button,.file{background:#1e252d;color:#fff;border:0;padding:8px 14px;border-radius:20px;cursor:pointer;font:inherit;font-size:.85rem;margin:8px 6px 0 0;display:inline-block}
+button.del{background:none;color:#b42318;margin:0;padding:2px 6px}
+.bar{display:grid;grid-template-columns:170px 1fr 110px;gap:8px;align-items:center;font-size:.82rem;margin:3px 0}
+.bar i{display:block;height:14px;background:#9ca3af}.bar i.red{background:#b42318}
+footer{padding:24px;text-align:center;color:#6b7280;font-size:.8rem}
+</style>
+</head>
+<body>
+<header><a href="../">← Back to profile</a><h1>Bar Stock Count</h1><p>Find which bottles are leaking margin</p></header>
+<main>
+<div class="note">Demo application with fictitious sample data. Data is stored only in <b>this browser</b>; nothing is sent to a server. Clearing browser data removes it, so use <b>Backup</b>.</div>
+<div class="cards">
+<div class="card"><small>Net variance cost</small><b id="net"></b></div>
+<div class="card"><small>Loss in flagged items</small><b id="flagged"></b></div>
+<div class="card"><small>Items to investigate</small><b id="count"></b></div>
+</div>
+<h2>Stock count (bottles)</h2>
+<div class="scroll"><table>
+<thead><tr><th>Item</th><th>Cost / bottle (Rp)</th><th>Opening</th><th>Purchases</th><th>Closing</th><th>POS usage</th><th>Actual usage</th><th>Variance</th><th>Variance cost</th><th>Flag</th><th></th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<button id="add">Add item</button><button id="csv">Export CSV</button><button id="backup">Backup</button>
+<label class="file">Restore<input id="restore" type="file" accept=".json" hidden></label>
+<button id="reset">Reset demo data</button>
+<h2>Loss by item</h2>
+<div id="chart"></div>
+<p style="font-size:.82rem;color:#6b7280;margin-top:12px">Actual usage = opening + purchases − closing. Variance = actual − POS usage. Above 5% of POS usage: INVESTIGATE; above 2%: WATCH; below −2%: CHECK count.</p>
+</main>
+<footer>Portfolio project by Herman Hakim</footer>
+<script>
+"use strict";
+const KEY = "barStockCount.v1";
+const FIELDS = ["cost", "open", "buy", "close", "pos"];
+const DEMO = [
+  ["Vodka 700ml",310000,18,40,12.2,42],["Gin 700ml",395000,14,38,15.3,36],["Tequila 700ml",520000,12,24,11.6,22],
+  ["Bourbon 700ml",610000,10,18,8.9,18],["White Rum 700ml",285000,16,30,15.7,30],["House Red 750ml",210000,22,56,20.8,55]
+].map(r => ({name:r[0], cost:r[1], open:r[2], buy:r[3], close:r[4], pos:r[5]}));
+
+const clean = list => {
+  if (!Array.isArray(list) || list.length > 500) throw new Error("Not a valid backup file");
+  return list.map(x => {
+    const item = {name: String(x.name ?? "").slice(0, 60)};
+    FIELDS.forEach(f => item[f] = Math.max(0, Number(x[f]) || 0));
+    return item;
+  });
+};
+const demo = () => DEMO.map(x => ({...x}));
+let items;
+try { items = clean(JSON.parse(localStorage.getItem(KEY))); } catch { items = demo(); }
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} };
+const rp = n => (n < 0 ? "-" : "") + "Rp " + Math.round(Math.abs(n)).toLocaleString("en-US");
+const calc = x => {
+  const actual = x.open + x.buy - x.close, variance = actual - x.pos;
+  const pct = x.pos ? variance / x.pos : 0;
+  const flag = pct > 0.05 ? "INVESTIGATE" : pct > 0.02 ? "WATCH" : pct < -0.02 ? "CHECK" : "OK";
+  return {actual, variance, value: variance * x.cost, flag};
+};
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+
+function totals() {
+  const all = items.map(x => ({x, ...calc(x)}));
+  document.getElementById("net").textContent = rp(all.reduce((s, a) => s + a.value, 0));
+  document.getElementById("flagged").textContent = rp(all.filter(a => a.flag === "INVESTIGATE").reduce((s, a) => s + a.value, 0));
+  document.getElementById("count").textContent = all.filter(a => a.flag === "INVESTIGATE").length;
+  const losses = all.filter(a => a.value > 0).sort((a, b) => b.value - a.value);
+  const max = losses.length ? losses[0].value : 1;
+  const chart = document.getElementById("chart");
+  chart.replaceChildren(...losses.map(a => {
+    const row = el("div", undefined, "bar"), bar = el("i", undefined, a.flag === "INVESTIGATE" ? "red" : "");
+    bar.style.width = (a.value / max * 100) + "%";
+    row.append(el("span", a.x.name), bar, el("span", rp(a.value)));
+    return row;
+  }));
+}
+
+function render() {
+  const body = document.getElementById("rows");
+  body.replaceChildren(...items.map((x, i) => {
+    const tr = el("tr"), out = [el("td"), el("td"), el("td"), el("td")];
+    const update = () => {
+      const c = calc(x);
+      out[0].textContent = c.actual.toFixed(1); out[1].textContent = c.variance.toFixed(1); out[2].textContent = rp(c.value);
+      out[3].replaceChildren(el("span", c.flag, "flag " + c.flag));
+    };
+    ["name", ...FIELDS].forEach(f => {
+      const td = el("td"), input = el("input");
+      input.type = f === "name" ? "text" : "number"; input.value = x[f]; input.setAttribute("aria-label", f);
+      if (f === "name") { input.className = "name"; input.maxLength = 60; } else { input.min = 0; input.step = "any"; }
+      input.addEventListener("input", () => {
+        x[f] = f === "name" ? input.value : Math.max(0, Number(input.value) || 0);
+        update(); totals(); save();
+      });
+      td.append(input); tr.append(td);
+    });
+    const del = el("button", "✕", "del"); del.title = "Delete item";
+    del.addEventListener("click", () => { if (confirm("Delete " + x.name + "?")) { items.splice(i, 1); save(); render(); } });
+    const last = el("td"); last.append(del);
+    tr.append(...out, last); update();
+    return tr;
+  }));
+  totals();
+}
+
+function download(name, text, type) {
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click();
+  URL.revokeObjectURL(a.href);
+}
+// quote every cell and neutralise values a spreadsheet would run as a formula
+const cell = v => { let s = String(v); if (typeof v === "string" && /^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+
+document.getElementById("add").onclick = () => { items.push({name:"New item", cost:0, open:0, buy:0, close:0, pos:0}); save(); render(); };
+document.getElementById("reset").onclick = () => { if (confirm("Replace your data with the demo data?")) { items = demo(); save(); render(); } };
+document.getElementById("backup").onclick = () => download("bar-stock-backup.json", JSON.stringify(items, null, 2), "application/json");
+document.getElementById("csv").onclick = () => {
+  const head = ["Item","Cost","Opening","Purchases","Closing","POS usage","Actual usage","Variance","Variance cost","Flag"];
+  const rows = items.map(x => { const c = calc(x); return [x.name, x.cost, x.open, x.buy, x.close, x.pos, +c.actual.toFixed(2), +c.variance.toFixed(2), Math.round(c.value), c.flag]; });
+  download("bar-stock-count.csv", [head, ...rows].map(r => r.map(cell).join(",")).join("\r\n"), "text/csv");
+};
+document.getElementById("restore").onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try { items = clean(JSON.parse(await file.text())); save(); render(); }
+  catch { alert("This file is not a valid backup."); }
+  e.target.value = "";
+};
+render();
+</script>
+</body>
+</html>
